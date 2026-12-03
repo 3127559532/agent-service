@@ -17,14 +17,14 @@ async def get_product_service(
     return ProductService(session)
 
 
-@router.get("", response_model=list[ProductResponse])
+@router.get("", response_model=list[ProductResponse],summary="查询保险产品列表")
 async def list_products(
     category: str | None = None,
     service: ProductService = Depends(get_product_service),
 ) -> list[ProductResponse]:
     return await service.list_products(category)
 
-@router.get("/candidates", response_model=list[ProductResponse])
+@router.get("/candidates", response_model=list[ProductResponse],summary="查询候选保险产品")
 async def list_candidates(
     categories: list[str] = Query(min_length=1),
     premium_min: Decimal | None = None,

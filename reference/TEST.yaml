@@ -32,7 +32,7 @@
         "tags": [
           "products"
         ],
-        "summary": "List Products",
+        "summary": "查询保险产品列表",
         "operationId": "list_products_api_v1_products_get",
         "parameters": [
           {
@@ -85,7 +85,7 @@
         "tags": [
           "products"
         ],
-        "summary": "List Candidates",
+        "summary": "查询候选保险产品",
         "operationId": "list_candidates_api_v1_products_candidates_get",
         "parameters": [
           {
@@ -164,7 +164,7 @@
         "tags": [
           "会话管理的接口"
         ],
-        "summary": "Create Chat Thread",
+        "summary": "创建会话",
         "description": "创建会话",
         "operationId": "create_chat_thread_api_v1_chat_threads_post",
         "parameters": [

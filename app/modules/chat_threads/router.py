@@ -13,7 +13,7 @@ router = APIRouter(prefix = "/api/v1/chat-threads",tags=["会话管理的接口"
 def get_service(session:AsyncSession = Depends(get_session)):
     return ChatThreadService(session)
 
-@router.post("",response_model=ChatThreadResponse)
+@router.post("",response_model=ChatThreadResponse,summary="创建会话")
 async def create_chat_thread(
         request: ChatThreadCreate,
         user_id: Annotated[int,Header(alias="x-user-id")],
