@@ -5,7 +5,7 @@ from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
 from contextlib import asynccontextmanager
 import uvicorn
-
+from app.modules.chat_threads.router import  router as chat_thread_router
 # 初始化日志系统
 configure_logging(settings.logging.level)
 logger = get_logger(__name__)
@@ -35,7 +35,7 @@ async def health_check() -> dict[str, str]:
 
 # 创建 app 后注册路由
 app.include_router(product_router)
-
+app.include_router(chat_thread_router)
 if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",
