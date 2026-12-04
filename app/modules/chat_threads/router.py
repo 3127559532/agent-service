@@ -1,4 +1,5 @@
 from asyncio import log
+from idlelib import autocomplete_w
 from typing import  Annotated
 from fastapi import  APIRouter,Depends,Header
 from  sqlalchemy.ext.asyncio import AsyncSession
@@ -26,3 +27,15 @@ async def create_chat_thread(
         body=request.model_dump(),
     )
     return  await service.add(user_id,request.title)
+
+@router.get("",response_model=list[ChatThreadResponse],summary="查询用户会话列表")
+async def list_chat_threads(
+        user_id: Annotated[int,Header(alias="x-user-id")],
+        service: ChatThreadService = Depends(get_service),
+):
+    """查询用户会话列表"""
+    logger.info(
+        "收到会话查询请求",
+        user_id=user_id,
+    )
+    return  await service.list_by_user(user_id)

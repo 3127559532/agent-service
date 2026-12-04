@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from copy import deepcopy
+from uvicorn.config import LOGGING_CONFIG
 from app.modules.product.router import router as product_router
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
@@ -37,9 +38,12 @@ async def health_check() -> dict[str, str]:
 app.include_router(product_router)
 app.include_router(chat_thread_router)
 if __name__ == "__main__":
+    log_config = deepcopy(LOGGING_CONFIG)
+    log_config["handlers"]["default"]["stream"] = "ext://sys.stdout"
     uvicorn.run(
         "app.main:app",
         host=settings.app.host,
         port=settings.app.port,
-        reload=False
+        reload=False,
+        log_config=log_config,
     )
