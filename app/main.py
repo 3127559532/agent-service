@@ -1,6 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI ,Request
 from copy import deepcopy
 from uvicorn.config import LOGGING_CONFIG
+from fastapi.responses import JSONResponse
+from app.modules.chat_threads.exceptions import ChatThreadNotFoundError
+from app.core.exceptions import  ApplicationError
 from app.modules.product.router import router as product_router
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
@@ -29,6 +32,36 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+#统一处理异常信息
+# @app.exception_handler(ChatThreadNotFoundError)
+# def handle_exception(request:Request,exc:Exception):
+#     logger.error(f"处理异常，请求路径:{request.url},异常信息:{exc}")
+#     return  JSONResponse(
+#         status_code=400,
+#         content={
+#             "code":"CHAT_THREAD_NOT_FOUND",
+#             "message":"会话不存在或不属于当前用户"
+#         }
+#     )
+
+@app.exception_handler(ChatThreadNotFoundError)
+async def handle_application_error(
+        request: Request,
+        exc:ApplicationError,
+) -> JSONResponse:
+    content = {
+        "code": exc.code,
+        "message": exc.message
+    }
+    logger.info(
+        "返回业务异常响应",
+        status_code = exc.status_code,
+        response=content,
+    )
+    return  JSONResponse(
+        status_code=exc.status_code,
+        content=content,
+    )
 @app.get("/health", summary="健康检测接口")
 async def health_check() -> dict[str, str]:
     logger.info("执行健康检查")
