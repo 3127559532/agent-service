@@ -47,3 +47,17 @@ class ChatThreadService:
             await  self.session.refresh(thread)
 
         return thread
+
+    #删除会话
+    async def delete_Thread(
+            self,
+            thread_id: UUID,
+            user_id: int,
+    ):
+        async with self.session.begin():
+            # 1.根据id查询指定会话
+            thread = await self.repository.find_owned(thread_id, user_id)
+            # 2.判断会话是否存在
+            if thread is None:
+                raise ChatThreadNotFoundError
+            await self.repository.delete_thread(thread)

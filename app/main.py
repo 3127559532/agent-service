@@ -33,17 +33,6 @@ app = FastAPI(
 )
 
 #统一处理异常信息
-# @app.exception_handler(ChatThreadNotFoundError)
-# def handle_exception(request:Request,exc:Exception):
-#     logger.error(f"处理异常，请求路径:{request.url},异常信息:{exc}")
-#     return  JSONResponse(
-#         status_code=400,
-#         content={
-#             "code":"CHAT_THREAD_NOT_FOUND",
-#             "message":"会话不存在或不属于当前用户"
-#         }
-#     )
-
 @app.exception_handler(ChatThreadNotFoundError)
 async def handle_application_error(
         request: Request,

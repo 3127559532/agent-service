@@ -34,3 +34,6 @@ class ChatThreadRepository:
                 ChatThread.user_id == user_id,
             )
         )
+    #删除指定会话
+    async def delete_thread(self, thread: ChatThread) -> ChatThread:
+      await  self.session.delete(thread)
