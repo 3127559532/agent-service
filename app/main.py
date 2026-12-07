@@ -10,11 +10,17 @@ from app.core.logging import configure_logging, get_logger
 from contextlib import asynccontextmanager
 import uvicorn
 from app.modules.chat_threads.router import  router as chat_thread_router
+from app.agents.insurance_advisor import  init_insurance_agent
+from app.modules.chat.router import router as chat_router
 # 初始化日志系统
 configure_logging(settings.logging.level)
 logger = get_logger(__name__)
 
-
+import sys
+from app.infra.checkpointer import (
+    close_checkpointer,
+    init_checkpointer,
+)
 # 生命周期管理（预留）
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -22,9 +28,12 @@ async def lifespan(app: FastAPI):
     from app.infra.database import check_database, close_database
     try:
         await check_database()
+        checkpointer = await  init_checkpointer()
+        app.state.agent = init_insurance_agent(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")
+        await close_checkpointer()
         await close_database()
 app = FastAPI(
     title=settings.app.name,
@@ -59,6 +68,7 @@ async def health_check() -> dict[str, str]:
 # 创建 app 后注册路由
 app.include_router(product_router)
 app.include_router(chat_thread_router)
+app.include_router(chat_router)
 if __name__ == "__main__":
     log_config = deepcopy(LOGGING_CONFIG)
     log_config["handlers"]["default"]["stream"] = "ext://sys.stdout"
@@ -68,4 +78,5 @@ if __name__ == "__main__":
         port=settings.app.port,
         reload=False,
         log_config=log_config,
+        loop="asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto",
     )
