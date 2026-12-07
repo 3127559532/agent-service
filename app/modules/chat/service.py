@@ -1,3 +1,5 @@
+from collections.abc import AsyncIterator
+from fastapi.sse import ServerSentEvent
 from langchain_core.messages import HumanMessage
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,20 +18,30 @@ class ChatService:
             self,
             user_id: int,
             request: ChatRequest,
-    ) -> str:
+    ) -> AsyncIterator[ServerSentEvent]:
         # 1.校验会话是否属于当前用户
         thread = await  self.repository.find_owned(
             request.thread_id,
             user_id
         )
-        #2.判断该会话是否存在
+        # 2.判断该会话是否存在
         if thread is None:
             raise ChatThreadNotFoundError
-        #3.组织数据
+        # 3.组织数据
         _input = {"messages": [HumanMessage(content=request.message)]}
         config = {"configurable": {"thread_id": str(request.thread_id)}}
-        #4.调用Agent
-        result = await  self.agent.ainvoke(_input, config)
+        # 4.调用Agent
+        stream = await self.agent.astream_events(
+            _input,
+            config,
+            version="v3"
+        )
 
-        ai_message = result["messages"][-1]
-        return ai_message.content
+        async for message in stream.messages:
+            async  for text in message.text:
+                yield ServerSentEvent(data=text, event="message")
+        yield ServerSentEvent(data="[DONE]", event="done")
+        # result = await  self.agent.ainvoke(_input, config)
+        #
+        # ai_message = result["messages"][-1]
+        # return ai_message.content
