@@ -4,6 +4,9 @@ from app.modules.product.repository import ProductRepository
 from app.modules.product.schemas import ProductResponse
 from decimal import Decimal
 from app.modules.product.models import Product
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 class ProductService:
 
@@ -26,6 +29,7 @@ class ProductService:
         premium_min: Decimal | None,
         limit_per_category: int,
     ) -> list[Product]:
+        logger.info(f"查询产品:类别 {categories}，最低保费上限{premium_min},最多返回数量{limit_per_category}")
         candidate_products: list[Product] = []
 
         for category in dict.fromkeys(categories):

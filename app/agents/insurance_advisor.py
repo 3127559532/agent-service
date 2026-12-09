@@ -2,6 +2,8 @@ from langchain.agents import  create_agent
 from langchain.chat_models import  init_chat_model
 from langgraph.checkpoint.postgres.aio import  AsyncPostgresSaver
 
+from app.agents.schemas import InsuranceAgentContext
+from app.agents.tools import query_candidate_products, save_insurance_plan
 from app.core.config import  settings
 from app.core.logging import  get_logger
 logger = get_logger(__name__)
@@ -24,10 +26,11 @@ def init_insurance_agent(checkpointer: AsyncPostgresSaver):
 
     #2.创建Agent
     agent = create_agent(
-        model = model,
-        tools=[],
-        system_prompt=SYSTEM_PROMPT,
-        checkpointer=checkpointer,
+        model = model,   #模型
+        tools=[query_candidate_products, save_insurance_plan],  #工具列表
+        system_prompt=SYSTEM_PROMPT,   #系统提示词
+        checkpointer=checkpointer,   #检查点
+        context_schema= InsuranceAgentContext, #上下文
     )
     logger.info("保险顾问agent初始化成功✅")
     return  agent
